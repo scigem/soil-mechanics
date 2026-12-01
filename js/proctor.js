@@ -6,23 +6,23 @@ import '../css/proctor.css';
 // book/images/new/compaction/_proctor.py, which draws the figures there.
 //
 // Two limits act on each blow.
-//   The grains' limit (dry side): the blows are treated as a static pressure
-//   sigma_b = E, the energy per volume (an assumption). They compact the network along
-//   a log law measured from the stress already holding the grains, the soil's
-//   own p_r plus the water's squeeze sigma_s:
-//   e_d = eN - C log10(sigma_b / (p_r + sigma_s)).
-//   In a clay sigma_s = S s(S) (Bishop's chi ~ S, van Genuchten's s), which
-//   grows without limit as it dries; in a sand the bridges give
-//   sigma_s = sigma_b (1 - exp(-S/S_b)) (1 - S). S is judged at w Gs / e_ref.
+//   The grains' limit (dry side): the blows deliver an energy per volume E. A
+//   fraction of it does plastic work against a yield stress that rises tenfold
+//   for every C taken off e, which gives a compression law in energy,
+//   e_d = eN - C log10(E / E_r),  E_r = p_r + E_s,
+//   with E_r the resistance to compaction (kJ/m^3). E is never treated as a
+//   stress. In a clay E_s ~ S s(S) (van Genuchten's s): suction preloads the
+//   clods, and grows without limit as the soil dries; in a sand the bridges give
+//   E_s = sigma_b (1 - exp(-S/S_b)) (1 - S). S is judged at w Gs / e_ref.
 //   The water's limit (wet side): once the air is trapped the soil cannot pass
 //   the air-voids line of that air, e_w = (w Gs + A) / (1 - A). A sand drains
 //   during the blow, so A = 0 for it.
 // The void ratio reached is the larger of the two, smoothed a little.
 
 const GAMMA_W = 9.81;
-const E_STANDARD = (3 * 25 * 2.7 * 9.81 * 0.3) / 1e-3 / 1e3;   // 596 kPa
-const E_MODIFIED = (5 * 25 * 4.9 * 9.81 * 0.45) / 1e-3 / 1e3;  // 2704 kPa
-const blow = (E) => E;   // the equivalent static pressure of the blows
+const E_STANDARD = (3 * 25 * 2.7 * 9.81 * 0.3) / 1e-3 / 1e3;   // 596 kJ/m^3
+const E_MODIFIED = (5 * 25 * 4.9 * 9.81 * 0.45) / 1e-3 / 1e3;  // 2704 kJ/m^3
+const blow = (E) => E;   // the compaction energy per volume, kJ/m^3
 const E_LO = 100;
 const E_HI = 6000;
 const E_MIN_VOID = 0.2;
@@ -391,7 +391,7 @@ function drawGrains(s) {
     else if (drained) caption = 'wet: bridges gone, water drains';
     else if (trapped) caption = 'air trapped: the water takes the blow';
     else if (soil.kind === 'bridges') caption = 'damp: bridges hold the grains loose';
-    else caption = 'suction squeezes the contacts; air escapes';
+    else caption = 'suction hardens the clods; air escapes';
     label(ctx, caption, ox + size / 2, 14, COLORS.ink);
 
     // the phases, to scale, for a fixed volume of solids
@@ -433,7 +433,7 @@ function drawReadout(s) {
         ['e', r.e.toFixed(3), 'Void ratio: volume of voids over volume of solid.'],
         ['S', `${Math.round(100 * r.S)}%`, 'Degree of saturation: the fraction of the voids filled with water, S = mc Gs / e.'],
         ['A', `${(100 * r.A).toFixed(1)}%`, 'Air content: the volume of air as a fraction of the whole volume.'],
-        ['suction squeeze', `${kpa(r.sigma)} kPa`, 'The extra squeeze that the water bridges put on every contact before the blow (Bishop: χs). It pushes the contacts together without pushing them sideways, so it resists sliding.'],
+        ['Er', `${kpa(r.sigma + soil.p_r)} kJ/m³`, 'Resistance to compaction: the energy scale the blows work against. Each tenfold of E over Er takes C off the void ratio. Suction raises it, by preloading clay clods or, in a sand, by water bridges pressing the contacts.'],
         ['mc,opt', soil.kind === 'bridges' ? 'none' : `${(100 * opt.w).toFixed(1)}%`, 'Optimum moisture content at this energy: where the dry unit weight peaks. A clean sand has none: it compacts best dry or wet.'],
         ['γdry,max', `${opt.gd.toFixed(2)} kN/m³`, 'Maximum dry unit weight at this energy.'],
     ];
@@ -441,12 +441,12 @@ function drawReadout(s) {
     if (soil.kind === 'bridges') {
         if (r.S < 0.002) { status = 'Dry sand: no water, no bridges, nothing to stop the contacts sliding.'; cls = 'safe'; }
         else if (r.S > 0.93) { status = 'Wet sand: the pores are full, the bridges are gone, and the water drains out as the grains pack.'; cls = 'safe'; }
-        else { status = `Damp sand: bridges at the contacts add a squeeze of ${r.sigma.toFixed(1)} kPa and hold the grains loose (bulking).`; cls = 'cap'; }
+        else { status = 'Damp sand: bridges at the contacts press them together and hold the grains loose (bulking).'; cls = 'cap'; }
     } else if (r.wet) {
         status = `Wet of the optimum: the air is trapped (A ≈ ${(100 * r.A).toFixed(1)}%), and the water, which cannot leave in a blow, takes it.`;
         cls = 'beyond';
     } else {
-        status = `Dry of the optimum: suction holds the grains with ${kpa(r.sigma)} kPa, against a blow of ${kpa(blow(s.E))} kPa. Add water to weaken it.`;
+        status = `Dry of the optimum: suction has hardened the clods, so the resistance is ${kpa(r.sigma + soil.p_r)} kJ/m³ against ${kpa(blow(s.E))} kJ/m³ of blows. Add water to soften them.`;
         cls = 'cap';
     }
     readout.innerHTML = items.map(([a, b, t]) => `<div class="item"><span>${a}${tip(t)}</span><strong>${b}</strong></div>`).join('')
@@ -457,7 +457,7 @@ function drawReadout(s) {
 
 function update() {
     const s = state();
-    energyValue.textContent = `${Math.round(s.E)} kPa`;
+    energyValue.textContent = `${Math.round(s.E)} kJ/m³`;
     mcValue.textContent = `${parseFloat(mcInput.value).toFixed(1)}%`;
     mcInput.max = String(s.soil.x);
     drawChart(s);
