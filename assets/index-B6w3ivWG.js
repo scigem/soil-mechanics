@@ -1748,10 +1748,11 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
 
         <section id="about">
             <p>Compact a soil at a range of moisture contents and plot its dry unit weight: the curve rises to a
-                peak, the optimum, and falls again. Dry of the optimum, water bridges squeeze the contacts, and the
-                blows cannot make them slide. Wet of it, the air is trapped in bubbles, and the water, which cannot
-                leave during a blow, takes it. The optimum is where the air stops being able to get out. More energy
-                beats more suction, so the optimum moves drier and denser, along a line of constant saturation.</p>
+                peak, the optimum, and falls again. Dry of the optimum, the suction has made the clay clods hard, and
+                the blows' energy buys little against them. Wet of it, the air is trapped in bubbles, and the water,
+                which cannot leave during a blow, takes it. The optimum is where the air stops being able to get out.
+                More energy overcomes harder clods, so the optimum moves drier and denser, along a line of constant
+                saturation.</p>
             <h3>What you are seeing</h3>
             <ul>
                 <li><strong>The chart.</strong> The points you have compacted, coloured from light blue (low energy)
@@ -1761,12 +1762,15 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
                 <li><strong>The mould.</strong> A close-up after compaction: water bridges at the contacts on the
                     dry side, water filling the pores with trapped bubbles on the wet side. The column beside it
                     shows the volumes of solid, water and air, to scale, for the same volume of solid.</li>
-                <li><strong>The status bar.</strong> Which limit is in charge: the suction, or the trapped air.</li>
+                <li><strong>The status bar.</strong> Which limit is in charge: the resistance of the clods, or the
+                    trapped air.</li>
             </ul>
             <h3>The model</h3>
-            <p>A schematic model, tuned only to land near typical results. The grains' limit is the compression law of
-                1D settlement: the void ratio falls by C for each tenfold of the blow's stress over the stress already
-                holding the grains, which the suction adds to; the water's limit is the air-voids line of the air that
+            <p>A schematic model, tuned only to land near typical results. The grains' limit is a compression law in
+                energy: each blow does plastic work against a yield stress that rises tenfold for every C taken off the
+                void ratio, so the void ratio falls by C for each tenfold of the energy E over the resistance to
+                compaction E<sub>r</sub>. Suction raises E<sub>r</sub> by preloading the clods. The energy is a total
+                over all the blows, not the stress of a blow. The water's limit is the air-voids line of the air that
                 cannot get out. A sand drains during the blows, so only the saturation line limits it. The same
                 model draws the figures in the course notes.</p>
         </section>
@@ -1789,7 +1793,7 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
                     <button id="modified">Modified</button>
                 </div>
                 <div class="input-group" style="margin-top: 0.6rem">
-                    <label for="energy" data-tip="E = nNmgh/V: the energy of all the blows per volume of soil. Its units, kJ/m³, are kPa, and the model treats the blows as a static pressure of the same size (an assumption). Standard is 596 kPa, Modified 2704 kPa.">Energy <em>E</em></label>
+                    <label for="energy" data-tip="E = nNmgh/V: the energy of all the blows per volume of soil, in kJ/m³. It is a total over every blow, not the stress of one. Standard is 596 kJ/m³, Modified 2704 kJ/m³.">Energy <em>E</em></label>
                     <div class="slider-container">
                         <input type="range" id="energy" min="0" max="1" step="0.001" value="0.5">
                         <span class="slider-value" id="energy-value"></span>
@@ -2393,4 +2397,4 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
     <script type="module" src="./js/system-dynamics.js"><\/script>
 </body>
 
-</html>`,S=Object.assign({"../1d-compression.html":o,"../bearing-capacity.html":r,"../compaction.html":d,"../consolidation.html":c,"../critical-state.html":h,"../darcy-flow.html":p,"../earth-pressures.html":u,"../elastic-footing.html":m,"../footing-settlement.html":v,"../index.html":g,"../infinite-slope.html":f,"../mohrs-circle.html":b,"../newmarks-chart.html":w,"../proctor.html":y,"../ruler.html":T,"../shear-box.html":k,"../sieve-analysis.html":x,"../stress-profile.html":V,"../system-dynamics.html":C}),D=document.querySelector("#tool-grid"),i=(n,s)=>{const e=n.match(s);return e?e[1].replace(/\s+/g," ").trim():""},z=n=>n.replace(/[-_]+/g," ").replace(/\b\w/g,s=>s.toUpperCase()),P=Object.entries(S).map(([n,s])=>{const e=n.split("/").pop();if(!e||e==="index.html")return null;const t=i(s,/<h1[^>]*>([\s\S]*?)<\/h1>/i)||i(s,/<title>([\s\S]*?)<\/title>/i)||z(e.replace(/\.html$/,""));return{fileName:e,href:`./${e}`,title:t.replace(/<[^>]+>/g,"")}}).filter(Boolean).sort((n,s)=>n.title.localeCompare(s.title));D.replaceChildren(...P.map((n,s)=>{const e=document.createElement("a");e.className="tool-card",e.href=n.href;const t=document.createElement("span");t.className="tool-card-index";const a=document.createElement("h3");a.textContent=n.title;const l=document.createElement("p");return l.textContent=n.fileName,e.append(t,a),e}));
+</html>`,S=Object.assign({"../1d-compression.html":o,"../bearing-capacity.html":r,"../compaction.html":d,"../consolidation.html":c,"../critical-state.html":h,"../darcy-flow.html":p,"../earth-pressures.html":u,"../elastic-footing.html":m,"../footing-settlement.html":v,"../index.html":g,"../infinite-slope.html":f,"../mohrs-circle.html":b,"../newmarks-chart.html":w,"../proctor.html":y,"../ruler.html":T,"../shear-box.html":k,"../sieve-analysis.html":x,"../stress-profile.html":V,"../system-dynamics.html":C}),D=document.querySelector("#tool-grid"),i=(n,s)=>{const e=n.match(s);return e?e[1].replace(/\s+/g," ").trim():""},z=n=>n.replace(/[-_]+/g," ").replace(/\b\w/g,s=>s.toUpperCase()),_=Object.entries(S).map(([n,s])=>{const e=n.split("/").pop();if(!e||e==="index.html")return null;const t=i(s,/<h1[^>]*>([\s\S]*?)<\/h1>/i)||i(s,/<title>([\s\S]*?)<\/title>/i)||z(e.replace(/\.html$/,""));return{fileName:e,href:`./${e}`,title:t.replace(/<[^>]+>/g,"")}}).filter(Boolean).sort((n,s)=>n.title.localeCompare(s.title));D.replaceChildren(..._.map((n,s)=>{const e=document.createElement("a");e.className="tool-card",e.href=n.href;const t=document.createElement("span");t.className="tool-card-index";const a=document.createElement("h3");a.textContent=n.title;const l=document.createElement("p");return l.textContent=n.fileName,e.append(t,a),e}));
