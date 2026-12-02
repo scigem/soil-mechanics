@@ -1,143 +1,38 @@
-// The fan: friction angle to concentration factor.
+// Concentration factor of ground at rest, from the earth pressure coefficient.
 //
-// Shared by footing-settlement.js and newmarks-chart.js. A point load is
-// carried away from its application point by force chains; the share heading
-// off at each angle is the "fan". Loading aligns those chains with the load,
-// but a chain network can only get so lopsided before grains slide over one
-// another, and the friction angle sets that limit. Projecting an aligned trial
-// fabric onto that limit and fitting Frohlich's cos^n(theta) profile to the
-// result gives a concentration factor that depends on phi alone.
-//
-// n = 3 is the unaligned fabric, which is Boussinesq. The trial concentration
-// cancels once the limit binds, so there is no free parameter here.
+// Shared by footing-settlement.js and newmarks-chart.js. The table is the one
+// in the course notes (3D Settlement, "The Concentration Factor"): the
+// concentration factor n0 of ground at rest, far from failure, set by K0 and by
+// the exponent j with which stiffness grows with stress. Rows are given for
+// j = 0 (stiffness uniform with depth) and j = 0.5 (sand). Values between table
+// entries are interpolated linearly; outside the table they are held at the
+// end values.
 
-const FAN_COUNT = 801;
-const FAN = (() => {
-    const maximum = (89.9 * Math.PI) / 180;
-    const angle = new Float64Array(FAN_COUNT);
-    const cosTwo = new Float64Array(FAN_COUNT);
-    const measure = new Float64Array(FAN_COUNT);
-    const logBase = new Float64Array(FAN_COUNT);
-    const cosSquared = new Float64Array(FAN_COUNT);
-    const sinSquared = new Float64Array(FAN_COUNT);
-    const coordinate = new Float64Array(FAN_COUNT);
-    const geometry = new Float64Array(FAN_COUNT);
-    for (let i = 0; i < FAN_COUNT; i += 1) {
-        const theta = 1e-9 + ((maximum - 1e-9) * i) / (FAN_COUNT - 1);
-        angle[i] = theta;
-        cosTwo[i] = Math.cos(2 * theta);
-        measure[i] = Math.sin(theta);
-        // The elastic base measure: log(cos theta) with its second harmonic
-        // removed, which is the part of a trial the cone projection cannot
-        // touch. A trial at this base measure returns n = 3 exactly.
-        logBase[i] = Math.log(Math.cos(theta)) - cosTwo[i];
-        cosSquared[i] = Math.cos(theta) ** 2;
-        sinSquared[i] = Math.sin(theta) ** 2;
-        const u = Math.tan(theta);
-        coordinate[i] = u;
-        geometry[i] = (1 + u * u) ** -2;   // solid angle onto an annulus, in 3D
-    }
-    return { angle, cosTwo, measure, logBase, cosSquared, sinSquared, coordinate, geometry };
-})();
+const K0_TABLE = [0.4, 0.5, 0.7, 1.0, 1.5, 2.0];
+const N0_UNIFORM = [3.7, 3.5, 3.3, 3.0, 2.7, 2.5];  // j = 0
+const N0_SAND = [4.7, 4.5, 4.1, 3.8, 3.4, 3.2];     // j = 0.5
+const J_TABLE_MAX = 0.5;
 
-function trapezoid(values, abscissa) {
-    let total = 0;
-    for (let i = 1; i < values.length; i += 1) {
-        total += 0.5 * (values[i] + values[i - 1]) * (abscissa[i] - abscissa[i - 1]);
-    }
-    return total;
+function interpolate(xs, ys, x) {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+    let i = 1;
+    while (xs[i] < x) i += 1;
+    const t = (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+    return ys[i - 1] + t * (ys[i] - ys[i - 1]);
 }
 
-// Project an aligned trial fabric onto the Mohr-Coulomb cone and return the
-// normalised angular weights. The trial concentration is irrelevant once the
-// cone binds, which is why the answer depends on phi alone.
-function tiltedFan(multiplier, concentration = 20) {
-    const weights = new Float64Array(FAN_COUNT);
-    let maximum = -Infinity;
-    for (let i = 0; i < FAN_COUNT; i += 1) {
-        const logWeight = (concentration - multiplier) * FAN.cosTwo[i] + FAN.logBase[i];
-        weights[i] = logWeight;
-        if (logWeight > maximum) maximum = logWeight;
-    }
-    for (let i = 0; i < FAN_COUNT; i += 1) {
-        weights[i] = Math.exp(weights[i] - maximum) * FAN.measure[i];
-    }
-    const norm = trapezoid(weights, FAN.angle);
-    for (let i = 0; i < FAN_COUNT; i += 1) weights[i] /= norm;
-    return weights;
+// n0 for a given K0 and stiffness exponent j. j above the table's 0.5 is held
+// at 0.5; the caller can report that with jInTable().
+function concentrationFactor(k0, j = J_TABLE_MAX) {
+    const uniform = interpolate(K0_TABLE, N0_UNIFORM, k0);
+    const sand = interpolate(K0_TABLE, N0_SAND, k0);
+    const share = Math.max(0, Math.min(1, j / J_TABLE_MAX));
+    return uniform + share * (sand - uniform);
 }
 
-function stressRatio(weights) {
-    const axial = new Float64Array(FAN_COUNT);
-    const lateral = new Float64Array(FAN_COUNT);
-    for (let i = 0; i < FAN_COUNT; i += 1) {
-        axial[i] = weights[i] * FAN.cosSquared[i];
-        lateral[i] = weights[i] * FAN.sinSquared[i];
-    }
-    const a = trapezoid(axial, FAN.angle);
-    const l = 0.5 * trapezoid(lateral, FAN.angle);
-    return (a - l) / (a + l);
+function jInTable(j) {
+    return j >= 0 && j <= J_TABLE_MAX + 1e-9;
 }
 
-// Fit Frohlich's profile to the fan's master curve, in L1, exactly as a
-// practitioner fits n to a measured profile rather than to its half width.
-function fitExponent(curve) {
-    const area = trapezoid(curve, FAN.coordinate);
-    const normalised = new Float64Array(FAN_COUNT);
-    for (let i = 0; i < FAN_COUNT; i += 1) normalised[i] = curve[i] / area;
-
-    const residual = (exponent) => {
-        const profile = new Float64Array(FAN_COUNT);
-        for (let i = 0; i < FAN_COUNT; i += 1) {
-            profile[i] = (1 + FAN.coordinate[i] ** 2) ** (-(exponent + 2) / 2);
-        }
-        const scale = trapezoid(profile, FAN.coordinate);
-        const difference = new Float64Array(FAN_COUNT);
-        for (let i = 0; i < FAN_COUNT; i += 1) {
-            difference[i] = Math.abs(profile[i] / scale - normalised[i]);
-        }
-        return trapezoid(difference, FAN.coordinate);
-    };
-
-    let best = 3;
-    let bestResidual = Infinity;
-    for (let exponent = 2; exponent <= 14; exponent += 0.05) {
-        const value = residual(exponent);
-        if (value < bestResidual) {
-            bestResidual = value;
-            best = exponent;
-        }
-    }
-    for (let exponent = best - 0.06; exponent <= best + 0.06; exponent += 0.002) {
-        const value = residual(exponent);
-        if (value < bestResidual) {
-            bestResidual = value;
-            best = exponent;
-        }
-    }
-    return best;
-}
-
-const EXPONENT_CACHE = new Map();
-function concentrationFactor(frictionDeg) {
-    const key = frictionDeg.toFixed(2);
-    if (EXPONENT_CACHE.has(key)) return EXPONENT_CACHE.get(key);
-    const target = Math.sin((frictionDeg * Math.PI) / 180);
-    let low = 0;
-    let high = 300;
-    for (let iteration = 0; iteration < 90; iteration += 1) {
-        const middle = 0.5 * (low + high);
-        if (stressRatio(tiltedFan(middle)) > target) low = middle;
-        else high = middle;
-    }
-    const weights = tiltedFan(0.5 * (low + high));
-    const curve = new Float64Array(FAN_COUNT);
-    for (let i = 0; i < FAN_COUNT; i += 1) {
-        curve[i] = (weights[i] / FAN.measure[i]) * FAN.geometry[i];
-    }
-    const exponent = fitExponent(curve);
-    EXPONENT_CACHE.set(key, exponent);
-    return exponent;
-}
-
-export { concentrationFactor };
+export { concentrationFactor, jInTable, K0_TABLE, N0_UNIFORM, N0_SAND };

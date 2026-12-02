@@ -1,6 +1,5 @@
 import './ui.js';
 import '../css/newmarks-chart.css';
-import { concentrationFactor } from './fan.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const VIEWBOX_SIZE = 800;
@@ -11,7 +10,7 @@ const DEFAULTS = {
     depth: 5,
     rings: 20,
     sectors: 50,
-    friction: 0,
+    concentration: 3,
 };
 
 const svg = document.getElementById('newmark-chart');
@@ -19,7 +18,7 @@ const pressureInput = document.getElementById('pressure');
 const depthInput = document.getElementById('depth');
 const ringsInput = document.getElementById('rings');
 const sectorsInput = document.getElementById('sectors');
-const frictionInput = document.getElementById('friction');
+const concentrationInput = document.getElementById('concentration');
 const clearDrawingButton = document.getElementById('clear-drawing');
 const chartHint = document.getElementById('chart-hint');
 
@@ -117,18 +116,15 @@ function getConfig() {
     const depth = Math.max(0.1, parseFloat(depthInput.value) || DEFAULTS.depth);
     const rings = Math.max(4, Math.min(50, Math.round(parseFloat(ringsInput.value) || DEFAULTS.rings)));
     const sectors = Math.max(8, Math.min(100, Math.round(parseFloat(sectorsInput.value) || DEFAULTS.sectors)));
-    const friction = Math.max(0, Math.min(45, parseFloat(frictionInput.value) || 0));
+    const exponent = Math.max(2, Math.min(8, parseFloat(concentrationInput.value) || DEFAULTS.concentration));
 
     pressureInput.value = pressure;
     depthInput.value = depth;
     ringsInput.value = rings;
     sectorsInput.value = sectors;
-    frictionInput.value = friction;
+    concentrationInput.value = exponent;
 
-    // Zero means "do not model the fabric": fall back to the classical chart.
-    const exponent = friction > 0 ? concentrationFactor(friction) : 3;
-
-    return { pressure, depth, rings, sectors, friction, exponent };
+    return { pressure, depth, rings, sectors, exponent };
 }
 
 function getPolygonBounds(points) {
@@ -157,7 +153,7 @@ function svgDistanceToRatio(distance) {
 //
 // Changing the ring count moves the outermost drawn ring, which is at
 // I = (rings-1)/rings, so the chart covers a different span of r/z and is
-// redrawn at a different scale. Changing the friction angle does the same.
+// redrawn at a different scale. Changing the concentration factor does the same.
 // A footing held in pixels would silently become a different footing every
 // time either control moved, and the reported stress would climb with the
 // ring count instead of converging. Holding it in r/z keeps the physical
@@ -518,12 +514,12 @@ function resetDefaults() {
     depthInput.value = DEFAULTS.depth;
     ringsInput.value = DEFAULTS.rings;
     sectorsInput.value = DEFAULTS.sectors;
-    frictionInput.value = DEFAULTS.friction;
+    concentrationInput.value = DEFAULTS.concentration;
     clearDrawing();
     buildChart();
 }
 
-[pressureInput, depthInput, ringsInput, sectorsInput, frictionInput].forEach((input) => {
+[pressureInput, depthInput, ringsInput, sectorsInput, concentrationInput].forEach((input) => {
     input.addEventListener('input', () => {
         buildChart();
     });

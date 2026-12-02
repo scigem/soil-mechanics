@@ -1,7 +1,7 @@
 import { colors } from './ui.js';
 import '../css/footing-settlement.css';
 import Plotly from 'plotly.js-dist';
-import { concentrationFactor } from './fan.js';
+import { concentrationFactor, jInTable } from './fan.js';
 
 // ---------------------------------------------------------------------------
 // Numerics
@@ -136,7 +136,7 @@ const DEFAULTS = {
     length: 2,
     pressure: 100,
     founding: 1,
-    friction: 32,
+    k0: 0.5,
     unitWeight: 18,
     waterTable: 30,
     thickness: 16,
@@ -149,7 +149,7 @@ const DEFAULTS = {
 const theme = getComputedStyle(document.documentElement);
 const FONT_FAMILY = theme.getPropertyValue('--font-body').trim() || 'Inter, sans-serif';
 const BOUSSINESQ_COLOUR = colors.primary;
-// The fan is drawn in the palette's accent.
+// The K0-based profile is drawn in the palette's accent.
 const FAN_COLOUR = colors.accent;
 const SMEARED_COLOUR = colors.muted;
 const plotFont = { family: FONT_FAMILY, size: 12, color: colors.textPrimary };
@@ -166,7 +166,7 @@ const readouts = {
     length: el('lengthValue'),
     pressure: el('pressureValue'),
     founding: el('foundingValue'),
-    friction: el('frictionValue'),
+    k0: el('k0Value'),
     unitWeight: el('unitWeightValue'),
     waterTable: el('waterTableValue'),
     thickness: el('thicknessValue'),
@@ -183,7 +183,7 @@ function getState() {
         length: number('length'),
         pressure: number('pressure'),
         founding: number('founding'),
-        friction: number('friction'),
+        k0: number('k0'),
         unitWeight: number('unitWeight'),
         // The top of the slider means "no water table in the profile".
         waterTable: waterTable >= 30 ? Infinity : waterTable,
@@ -201,7 +201,7 @@ function updateReadouts(state) {
     readouts.length.textContent = state.length.toFixed(1);
     readouts.pressure.textContent = state.pressure.toFixed(0);
     readouts.founding.textContent = state.founding.toFixed(1);
-    readouts.friction.textContent = state.friction.toFixed(1);
+    readouts.k0.textContent = state.k0.toFixed(2);
     readouts.unitWeight.textContent = state.unitWeight.toFixed(1);
     readouts.waterTable.textContent = Number.isFinite(state.waterTable)
         ? state.waterTable.toFixed(1)
@@ -282,7 +282,7 @@ function drawBulbs(state, exponent, bulbs) {
         yaxis2: { anchor: 'x2', autorange: 'reversed', matches: 'y', showticklabels: false, zeroline: false },
         annotations: [
             { text: 'Boussinesq, <i>n</i> = 3', x: 0.2, y: 1.05, xref: 'paper', yref: 'paper', showarrow: false, font: { color: BOUSSINESQ_COLOUR, size: 12 } },
-            { text: `Fan, <i>n</i> = ${exponent.toFixed(2)}`, x: 0.8, y: 1.05, xref: 'paper', yref: 'paper', showarrow: false, font: { color: FAN_COLOUR, size: 12 } },
+            { text: `<i>n</i> = ${exponent.toFixed(2)}`, x: 0.8, y: 1.05, xref: 'paper', yref: 'paper', showarrow: false, font: { color: FAN_COLOUR, size: 12 } },
         ],
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
@@ -336,7 +336,7 @@ function drawProfiles(state, exponent) {
 
     const data = [
         trace(3, BOUSSINESQ_COLOUR, 'Boussinesq, n = 3'),
-        trace(exponent, FAN_COLOUR, `Fan, n = ${exponent.toFixed(2)}`),
+        trace(exponent, FAN_COLOUR, `n = ${exponent.toFixed(2)}`),
         smeared,
         bowl(3, BOUSSINESQ_COLOUR),
         bowl(exponent, FAN_COLOUR),
@@ -371,21 +371,31 @@ function drawProfiles(state, exponent) {
     }, plotConfig);
 }
 
+// The stiffness exponent the n0 table is read with: a constant m_v has
+// stiffness independent of stress (j = 0); the Janbu law uses its own exponent.
+function stiffnessExponent(state) {
+    return state.law === 'constant' ? 0 : state.stressExponent;
+}
+
 function describe(state, exponent, elastic, fan, differential) {
-    const percent = ((fan / elastic - 1) * 100).toFixed(0);
+    const percent = Math.abs((fan / elastic - 1) * 100).toFixed(0);
     const lawText = state.law === 'constant'
         ? 'A constant m<sub>v</sub> makes settlement proportional to the applied pressure; switch to Janbu to see it stiffen as it loads.'
         : `With a Janbu exponent of ${state.stressExponent.toFixed(2)} the soil stiffens as it loads, so doubling <i>q</i> does <em>not</em> double the settlement.`;
-    let cone;
+    const j = stiffnessExponent(state);
+    const table = jInTable(j)
+        ? `n = ${exponent.toFixed(2)} is read from the course table for K<sub>0</sub> = ${state.k0.toFixed(2)} and j = ${j.toFixed(2)}.`
+        : `n = ${exponent.toFixed(2)} is read from the sand row (j = 0.5) of the course table for K<sub>0</sub> = ${state.k0.toFixed(2)}; the table does not cover j = ${j.toFixed(2)}.`;
+    let comparison;
     if (Math.abs(exponent - 3) < 0.05) {
-        cone = `φ = ${state.friction.toFixed(1)}° is the crossover at arcsin(1/3) = 19.47°: the ray fan sits exactly on the friction cone, so the projection returns Boussinesq untouched and the two curves coincide.`;
-    } else if (exponent < 3) {
-        cone = `At φ = ${state.friction.toFixed(1)}° the cone binds on the ray fan itself, so the response is <em>broader</em> than Boussinesq, not narrower. This is the elastic-to-yield transition, below arcsin(1/3) = 19.47°.`;
+        comparison = 'The two curves coincide: the ground is equally stiff in every direction.';
+    } else if (exponent > 3) {
+        comparison = `More load goes down the centre line, giving ${percent}% more settlement under the middle of the footing than Boussinesq, and correspondingly less on a neighbour.`;
     } else {
-        cone = `At φ = ${state.friction.toFixed(1)}° the load is focused onto the centre line, giving ${percent}% more settlement under the middle of the footing than Boussinesq, and correspondingly less on the neighbour.`;
+        comparison = `K<sub>0</sub> above 1 makes the ground stiffer horizontally, so the load spreads wider than Boussinesq and the centre settles ${percent}% less.`;
     }
     el('summaryNote').innerHTML =
-        `n = ${exponent.toFixed(2)} follows from φ alone — no modulus, no Poisson ratio, no fitted parameter. ${cone} `
+        `${table} ${comparison} `
         + `Centre-to-edge differential settlement is ${differential.toFixed(1)} mm. ${lawText}`;
 }
 
@@ -393,7 +403,7 @@ let pending = null;
 function update() {
     const state = getState();
     updateReadouts(state);
-    const exponent = concentrationFactor(state.friction);
+    const exponent = concentrationFactor(state.k0, stiffnessExponent(state));
 
     const elastic = settlement(state, 3, 0, 200, 40) * 1000;
     const fan = settlement(state, exponent, 0, 200, 40) * 1000;
