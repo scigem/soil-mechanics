@@ -8,10 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="/soil-mechanics/assets/newmarks-chart-XUOvT0Q3.js"></script>
+  <script type="module" crossorigin src="/soil-mechanics/assets/newmarks-chart-H0J88hRM.js"></script>
   <link rel="modulepreload" crossorigin href="/soil-mechanics/assets/main-Cbx4pfPv.js">
   <link rel="modulepreload" crossorigin href="/soil-mechanics/assets/ui-CRpihm5a.js">
-  <link rel="modulepreload" crossorigin href="/soil-mechanics/assets/fan-MKLHg6y_.js">
   <link rel="stylesheet" crossorigin href="/soil-mechanics/assets/main-D4SVrqcu.css">
   <link rel="stylesheet" crossorigin href="/soil-mechanics/assets/newmarks-chart-BczrJXCu.css">
 </head>
@@ -29,8 +28,10 @@
                 &sigma;<sub><i>z</i></sub>/<i>q</i> = 1 &minus; [1 + (<i>a</i>/<i>z</i>)&sup2;]<sup>&minus;<i>n</i>/2</sup>,
                 and the rings are cut into equal sectors. Every cell then carries the same unit influence,
                 1/(rings &times; sectors), so Δσ<sub><i>z</i></sub> = <i>q</i> &times; (cells covered) &times;
-                (unit influence). With &phi; = 0 the concentration factor is <i>n</i> = 3 and this is Newmark's
-                Boussinesq chart; a friction angle sets <i>n</i> from &phi;, which moves the rings.</p>
+                (unit influence). With <i>n</i> = 3 this is Newmark's Boussinesq chart, for ground equally stiff in
+                every direction. A larger <i>n</i> moves the rings inward. For ground at rest the course table gives
+                <i>n</i> from <i>K</i><sub>0</sub>; a normally consolidated sand with <i>K</i><sub>0</sub> = 0.5
+                has <i>n</i> = 4.5, the value of the second chart on the data sheets.</p>
             <h3>What you are seeing</h3>
             <ul>
                 <li><strong>The chart.</strong> The rings and sectors, with the <i>r</i>/<i>z</i> of each ring
@@ -42,7 +43,7 @@
                     cells covered, the influence value <i>I</i>, and the stress increase, with the calculation
                     written out.</li>
             </ul>
-            <p>The sketch is held in <i>r</i>/<i>z</i>. Changing the rings, sectors or &phi; redraws it at the new
+            <p>The sketch is held in <i>r</i>/<i>z</i>. Changing the rings, sectors or <i>n</i> redraws it at the new
                 scale of the chart, so it stays the same footing; changing <i>z</i> leaves it where it is on the
                 chart, so it then stands for a footing scaled with <i>z</i>.</p>
         </section>
@@ -70,8 +71,8 @@
                     </div>
 
                     <div class="input-group">
-                        <label for="friction" data-tip="Sets the concentration factor n, in degrees. 0 gives Boussinesq (n = 3), the classical chart.">Friction angle &phi;</label>
-                        <input type="number" id="friction" value="0" min="0" max="45" step="0.5">
+                        <label for="concentration" data-tip="Fröhlich’s exponent. 3 gives Boussinesq, the classical chart. For ground at rest, read it from the course table against K0; a normally consolidated sand with K0 = 0.5 has n = 4.5.">Concentration factor <i>n</i></label>
+                        <input type="number" id="concentration" value="3" min="2" max="8" step="0.1">
                     </div>
 
                     <div class="button-row">
@@ -93,7 +94,7 @@
 
                     <div class="results-grid">
                         <div class="result-item">
-                            <span class="label" data-tip="Fröhlich’s exponent: 3 for Boussinesq, larger when a friction angle focuses the load.">Concentration factor <i>n</i></span>
+                            <span class="label" data-tip="Fröhlich’s exponent used to draw the rings: 3 for Boussinesq, larger when the load is focused.">Concentration factor <i>n</i></span>
                             <span id="exponent">3.00</span>
                         </div>
                         <div class="result-item">

@@ -1082,26 +1082,30 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
         </header>
 
         <section id="about">
-            <p>How far a footing load spreads is set by the friction angle, not by an elastic modulus. The page
-                computes the vertical stress increment under a flexible rectangular footing with Fröhlich's
-                concentration factor <i>n</i>, found from &phi; alone, and compares it with Boussinesq
-                (<i>n</i> = 3). The settlement is the sum of one-dimensional compression of thin sublayers down each
-                vertical, from founding level to the base of the layer.</p>
-            <p><strong>Why no <i>E</i> and no <i>&nu;</i>?</strong> Boussinesq's vertical stress
-                contains no elastic constant, and that is not a coincidence: &sigma;<sub><i>z</i></sub>
-                under a surface load is fixed by statics and by the geometry of load spreading. Reading the
-                classical radial solution as a fan of force chains carrying
-                cos&thinsp;&theta; reproduces &sigma;<sub><i>zz</i></sub> and
-                &sigma;<sub><i>rz</i></sub> exactly for <em>every</em> Poisson ratio. The only components
-                that need elasticity are the ones a settlement calculation never uses.</p>
-            <p><strong>Where &phi; comes in.</strong> That ray fan has <i>q</i>/<i>p</i> = 1/3, so it is
-                admissible whenever sin&thinsp;&phi; &ge; 1/3, i.e. &phi; &ge; 19.5&deg;. Boussinesq is the
-                unaligned-fabric limit. Align the force chains with the load and the friction cone binds:
-                the fan narrows, and fitting Fröhlich's
-                &sigma;<sub><i>z</i></sub> = (<i>nP</i>/2&pi;<i>R</i>²)cos<sup><i>n</i></sup>&theta;
-                returns a concentration factor that depends on &phi; alone. <i>n</i> = 3 at the
-                crossover, rising to about 7 at &phi; = 40&deg;. The <i>n</i> = 4&ndash;6 that practice
-                recommends corresponds to &phi; = 25.7&deg; to 35.4&deg;.</p>
+            <p>How far a footing load spreads depends on how the stiffness of the ground varies with
+                direction, not on its size. The page computes the vertical stress increment under a flexible
+                rectangular footing with Fröhlich's concentration factor <i>n</i>, taken from the earth pressure
+                coefficient at rest <i>K</i><sub>0</sub>, and compares it with Boussinesq (<i>n</i> = 3). The
+                settlement is the sum of one-dimensional compression of thin sublayers down each vertical, from
+                founding level to the base of the layer.</p>
+            <p><strong>Why no <i>E</i> and no <i>&nu;</i>?</strong> Treat the ground under a point load as a
+                fan of straight rays, each a spring attached to the load point. Every ray shares the same
+                vertical displacement of the load point, so a ray at angle &theta; to the vertical shortens by
+                &delta;&thinsp;cos&thinsp;&theta;. Together with the spreading of each ray's force over a
+                growing area, this gives Boussinesq's &sigma;<sub><i>z</i></sub> for ground that is equally
+                stiff in every direction. The size of the stiffness cancels; only its variation with direction
+                matters.</p>
+            <p><strong>Where <i>K</i><sub>0</sub> comes in.</strong> Ground at rest carries a vertical
+                effective stress &sigma;&prime;<sub><i>v</i></sub> and a horizontal one
+                <i>K</i><sub>0</sub>&sigma;&prime;<sub><i>v</i></sub>, and a soil is stiffest in the direction
+                it is squeezed hardest. With <i>K</i><sub>0</sub> &lt; 1, as in a normally consolidated soil,
+                steep rays are stiffer than shallow ones, take more of the load, and the profile narrows to
+                &sigma;<sub><i>z</i></sub> = (<i>nP</i>/2&pi;<i>R</i>²)cos<sup><i>n</i></sup>&theta; with
+                <i>n</i> &gt; 3. Stiffness that grows with stress narrows it further. The page reads <i>n</i>
+                from the course table of <i>n</i><sub>0</sub> against <i>K</i><sub>0</sub>, using the
+                stiffness exponent <i>j</i> of the compression law below; a sand with
+                <i>K</i><sub>0</sub> = 0.5 and <i>j</i> = 0.5 gives <i>n</i> = 4.5. The table is for ground
+                far from failure; nearer failure <i>n</i> rises.</p>
             <p><strong>What this means for the answer.</strong> Focusing the load does not change the
                 total force on any horizontal plane &mdash; it moves it inward. So the centre settles
                 <em>more</em> than Boussinesq predicts, the neighbour settles <em>less</em>, and the bowl
@@ -1114,15 +1118,15 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
             <ul>
                 <li><strong>The pressure bulbs</strong> (top). Contours of &Delta;&sigma;<sub><i>z</i></sub>/<i>q</i>
                     at tenths of the applied pressure, on the vertical section through the centre of the footing (black
-                    bar) across its width: Boussinesq on the left, the fan on the right. Depth is measured below the footing.</li>
+                    bar) across its width: Boussinesq on the left, the <i>K</i><sub>0</sub> profile on the right. Depth is measured below the footing.</li>
                 <li><strong>Stress on the centre line</strong> (bottom left). &Delta;&sigma;<sub><i>z</i></sub>
-                    against depth below ground: Boussinesq in blue, the fan in orange, and the 2:1 load-spreading
+                    against depth below ground: Boussinesq in blue, the <i>K</i><sub>0</sub> profile in orange, and the 2:1 load-spreading
                     rule as a grey dotted line for comparison.</li>
                 <li><strong>Settlement bowl</strong> (bottom right). The settlement of the ground surface at each
                     offset from the centre of the flexible footing, in the same colours. The black bar is the
                     footing.</li>
                 <li><strong>The results.</strong> Centre settlements by the two methods, their ratio, and the
-                    differential between the centre and the edge for the fan. The note below reads the numbers.</li>
+                    differential between the centre and the edge for the <i>K</i><sub>0</sub> profile. The note below reads the numbers.</li>
             </ul>
             <h3>The compression laws</h3>
             <p>A constant <i>m</i><sub>v</sub> gives strain proportional to the stress increment. The Janbu law
@@ -1178,11 +1182,10 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
                     <h2>Soil</h2>
 
                     <div class="input-group">
-                        <label for="friction" data-tip="Sets the concentration factor n, and nothing else. Above arcsin(1/3) = 19.47° the load is focused (n > 3); below it the response is broader than Boussinesq.">Friction angle &phi;</label>
+                        <label for="k0" data-tip="Earth pressure coefficient at rest. Sets the concentration factor n through the course table, and nothing else. For a normally consolidated soil K0 = 1 − sin φ′; K0 below 1 focuses the load (n > 3).">Earth pressure at rest <i>K</i><sub>0</sub></label>
                         <div class="slider-container">
-                            <input type="range" id="friction" min="15" max="45" value="32" step="0.5">
-                            <span class="slider-value" id="frictionValue">32.0</span>
-                            <span class="unit">&deg;</span>
+                            <input type="range" id="k0" min="0.4" max="2" value="0.5" step="0.05">
+                            <span class="slider-value" id="k0Value">0.50</span>
                         </div>
                     </div>
 
@@ -1262,7 +1265,7 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
                 <section id="results-section">
                     <div class="results-grid">
                         <div class="result-item">
-                            <span class="label" data-tip="Fröhlich’s exponent in σz = (nP/2πR²)cosⁿθ, found from φ alone. n = 3 is Boussinesq; larger n focuses the load under the footing.">Concentration factor <i>n</i></span>
+                            <span class="label" data-tip="Fröhlich’s exponent in σz = (nP/2πR²)cosⁿθ, read from the course table for K0 and the stiffness exponent j. n = 3 is Boussinesq; larger n focuses the load under the footing.">Concentration factor <i>n</i></span>
                             <span id="exponentOut">5.2</span>
                         </div>
                         <div class="result-item">
@@ -1270,15 +1273,15 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
                             <span id="elasticOut">0.0 mm</span>
                         </div>
                         <div class="result-item emphasis">
-                            <span class="label" data-tip="Settlement at the centre of the footing with the stress increment of the fan, using n from φ.">Settlement, fan</span>
+                            <span class="label" data-tip="Settlement at the centre of the footing with n from K0.">Settlement, <i>n</i> from <i>K</i><sub>0</sub></span>
                             <span id="fanOut">0.0 mm</span>
                         </div>
                         <div class="result-item">
-                            <span class="label" data-tip="Centre settlement from the fan divided by that from Boussinesq.">Ratio</span>
+                            <span class="label" data-tip="Centre settlement with n from K0 divided by that from Boussinesq.">Ratio</span>
                             <span id="ratioOut">1.00</span>
                         </div>
                         <div class="result-item">
-                            <span class="label" data-tip="Fan settlement at the centre, less that at the middle of the edge, B/2 from the centre.">Differential, centre to edge</span>
+                            <span class="label" data-tip="Settlement with n from K0 at the centre, less that at the middle of the edge, B/2 from the centre.">Differential, centre to edge</span>
                             <span id="differentialOut">0.0 mm</span>
                         </div>
                     </div>
@@ -1620,8 +1623,10 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
                 &sigma;<sub><i>z</i></sub>/<i>q</i> = 1 &minus; [1 + (<i>a</i>/<i>z</i>)&sup2;]<sup>&minus;<i>n</i>/2</sup>,
                 and the rings are cut into equal sectors. Every cell then carries the same unit influence,
                 1/(rings &times; sectors), so Δσ<sub><i>z</i></sub> = <i>q</i> &times; (cells covered) &times;
-                (unit influence). With &phi; = 0 the concentration factor is <i>n</i> = 3 and this is Newmark's
-                Boussinesq chart; a friction angle sets <i>n</i> from &phi;, which moves the rings.</p>
+                (unit influence). With <i>n</i> = 3 this is Newmark's Boussinesq chart, for ground equally stiff in
+                every direction. A larger <i>n</i> moves the rings inward. For ground at rest the course table gives
+                <i>n</i> from <i>K</i><sub>0</sub>; a normally consolidated sand with <i>K</i><sub>0</sub> = 0.5
+                has <i>n</i> = 4.5, the value of the second chart on the data sheets.</p>
             <h3>What you are seeing</h3>
             <ul>
                 <li><strong>The chart.</strong> The rings and sectors, with the <i>r</i>/<i>z</i> of each ring
@@ -1633,7 +1638,7 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
                     cells covered, the influence value <i>I</i>, and the stress increase, with the calculation
                     written out.</li>
             </ul>
-            <p>The sketch is held in <i>r</i>/<i>z</i>. Changing the rings, sectors or &phi; redraws it at the new
+            <p>The sketch is held in <i>r</i>/<i>z</i>. Changing the rings, sectors or <i>n</i> redraws it at the new
                 scale of the chart, so it stays the same footing; changing <i>z</i> leaves it where it is on the
                 chart, so it then stands for a footing scaled with <i>z</i>.</p>
         </section>
@@ -1661,8 +1666,8 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
                     </div>
 
                     <div class="input-group">
-                        <label for="friction" data-tip="Sets the concentration factor n, in degrees. 0 gives Boussinesq (n = 3), the classical chart.">Friction angle &phi;</label>
-                        <input type="number" id="friction" value="0" min="0" max="45" step="0.5">
+                        <label for="concentration" data-tip="Fröhlich’s exponent. 3 gives Boussinesq, the classical chart. For ground at rest, read it from the course table against K0; a normally consolidated sand with K0 = 0.5 has n = 4.5.">Concentration factor <i>n</i></label>
+                        <input type="number" id="concentration" value="3" min="2" max="8" step="0.1">
                     </div>
 
                     <div class="button-row">
@@ -1684,7 +1689,7 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
 
                     <div class="results-grid">
                         <div class="result-item">
-                            <span class="label" data-tip="Fröhlich’s exponent: 3 for Boussinesq, larger when a friction angle focuses the load.">Concentration factor <i>n</i></span>
+                            <span class="label" data-tip="Fröhlich’s exponent used to draw the rings: 3 for Boussinesq, larger when the load is focused.">Concentration factor <i>n</i></span>
                             <span id="exponent">3.00</span>
                         </div>
                         <div class="result-item">
@@ -2397,4 +2402,4 @@ import"./main-Cbx4pfPv.js";const o=`<!DOCTYPE html>
     <script type="module" src="./js/system-dynamics.js"><\/script>
 </body>
 
-</html>`,S=Object.assign({"../1d-compression.html":o,"../bearing-capacity.html":r,"../compaction.html":d,"../consolidation.html":c,"../critical-state.html":h,"../darcy-flow.html":p,"../earth-pressures.html":u,"../elastic-footing.html":m,"../footing-settlement.html":v,"../index.html":g,"../infinite-slope.html":f,"../mohrs-circle.html":b,"../newmarks-chart.html":w,"../proctor.html":y,"../ruler.html":T,"../shear-box.html":k,"../sieve-analysis.html":x,"../stress-profile.html":V,"../system-dynamics.html":C}),D=document.querySelector("#tool-grid"),i=(n,s)=>{const e=n.match(s);return e?e[1].replace(/\s+/g," ").trim():""},z=n=>n.replace(/[-_]+/g," ").replace(/\b\w/g,s=>s.toUpperCase()),_=Object.entries(S).map(([n,s])=>{const e=n.split("/").pop();if(!e||e==="index.html")return null;const t=i(s,/<h1[^>]*>([\s\S]*?)<\/h1>/i)||i(s,/<title>([\s\S]*?)<\/title>/i)||z(e.replace(/\.html$/,""));return{fileName:e,href:`./${e}`,title:t.replace(/<[^>]+>/g,"")}}).filter(Boolean).sort((n,s)=>n.title.localeCompare(s.title));D.replaceChildren(..._.map((n,s)=>{const e=document.createElement("a");e.className="tool-card",e.href=n.href;const t=document.createElement("span");t.className="tool-card-index";const a=document.createElement("h3");a.textContent=n.title;const l=document.createElement("p");return l.textContent=n.fileName,e.append(t,a),e}));
+</html>`,S=Object.assign({"../1d-compression.html":o,"../bearing-capacity.html":r,"../compaction.html":d,"../consolidation.html":c,"../critical-state.html":h,"../darcy-flow.html":p,"../earth-pressures.html":u,"../elastic-footing.html":m,"../footing-settlement.html":v,"../index.html":g,"../infinite-slope.html":f,"../mohrs-circle.html":b,"../newmarks-chart.html":w,"../proctor.html":y,"../ruler.html":T,"../shear-box.html":k,"../sieve-analysis.html":x,"../stress-profile.html":V,"../system-dynamics.html":C}),D=document.querySelector("#tool-grid"),a=(n,s)=>{const e=n.match(s);return e?e[1].replace(/\s+/g," ").trim():""},z=n=>n.replace(/[-_]+/g," ").replace(/\b\w/g,s=>s.toUpperCase()),_=Object.entries(S).map(([n,s])=>{const e=n.split("/").pop();if(!e||e==="index.html")return null;const t=a(s,/<h1[^>]*>([\s\S]*?)<\/h1>/i)||a(s,/<title>([\s\S]*?)<\/title>/i)||z(e.replace(/\.html$/,""));return{fileName:e,href:`./${e}`,title:t.replace(/<[^>]+>/g,"")}}).filter(Boolean).sort((n,s)=>n.title.localeCompare(s.title));D.replaceChildren(..._.map((n,s)=>{const e=document.createElement("a");e.className="tool-card",e.href=n.href;const t=document.createElement("span");t.className="tool-card-index";const i=document.createElement("h3");i.textContent=n.title;const l=document.createElement("p");return l.textContent=n.fileName,e.append(t,i),e}));
